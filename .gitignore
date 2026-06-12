@@ -50,6 +50,8 @@ finsphere_mobile/build/
 finsphere_mobile/.flutter-plugins
 finsphere_mobile/.flutter-plugins-dependencies
 
+finsphere_mobile/lib/firebase_options.dart
+
 # Android specific
 finsphere_mobile/android/.gradle/
 finsphere_mobile/android/local.properties
@@ -74,3 +76,6 @@ finsphere_mobile/ios/ServiceDefinitions.json
 finsphere_mobile/macos/Flutter/ephemeral/
 finsphere_mobile/macos/Flutter/GeneratedPluginRegistrant.swift
 finsphere_mobile/web/canvaskit/
+
+# Firebase generated files
+finsphere_mobile/lib/firebase_options.dart
