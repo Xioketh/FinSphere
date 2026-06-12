@@ -165,25 +165,11 @@ The application relies on Firebase for user authentication and Firestore for dat
 
 3. Install dependencies.
 
-   If your backend uses `pyproject.toml`:
-
-   ```bash
-   pip install -e .
-   ```
-
-   If your backend has `requirements.txt` instead:
-
    ```bash
    pip install -r requirements.txt
    ```
 
 4. Start the server:
-
-   ```bash
-   python app/main.py
-   ```
-
-   Or, if using Uvicorn directly:
 
    ```bash
    uvicorn app.main:app --reload
