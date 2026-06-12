@@ -1,0 +1,76 @@
+# ===================================================
+# OS & Editor Files
+# ===================================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.iml
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ===================================================
+# Backend (Python / FastAPI)
+# ===================================================
+# Environments and Secrets
+finsphere_backend/.env
+finsphere_backend/.venv/
+finsphere_backend/venv/
+finsphere_backend/env/
+finsphere_backend/ENV/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# C Caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs and databases
+*.log
+*.sqlite3
+db.sqlite3
+
+# ===================================================
+# Frontend (Flutter / Dart)
+# ===================================================
+# Flutter/Dart/Pub related
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+finsphere_mobile/build/
+finsphere_mobile/.flutter-plugins
+finsphere_mobile/.flutter-plugins-dependencies
+
+# Android specific
+finsphere_mobile/android/.gradle/
+finsphere_mobile/android/local.properties
+finsphere_mobile/android/key.properties
+*.keystore
+*.jks
+
+# iOS specific
+finsphere_mobile/ios/Pods/
+finsphere_mobile/ios/.symlinks/
+finsphere_mobile/ios/Flutter/App.framework
+finsphere_mobile/ios/Flutter/Flutter.framework
+finsphere_mobile/ios/Flutter/Flutter.podspec
+finsphere_mobile/ios/Flutter/Generated.xcconfig
+finsphere_mobile/ios/Flutter/app.flx
+finsphere_mobile/ios/Flutter/app.zip
+finsphere_mobile/ios/Flutter/flutter_assets/
+finsphere_mobile/ios/Flutter/flutter_export_environment.sh
+finsphere_mobile/ios/ServiceDefinitions.json
+
+# Web & macOS specific
+finsphere_mobile/macos/Flutter/ephemeral/
+finsphere_mobile/macos/Flutter/GeneratedPluginRegistrant.swift
+finsphere_mobile/web/canvaskit/

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "937433248583",
+    "project_id": "finsphere-499110",
+    "storage_bucket": "finsphere-499110.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:937433248583:android:65849ffc723dc7acc01262",
+        "android_client_info": {
+          "package_name": "com.example.finsphere_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB6RXOfTmwh_60Dni4fQmb_oeihS-OOizc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
