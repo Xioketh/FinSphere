@@ -174,7 +174,16 @@ The application relies on Firebase for user authentication and Firestore for dat
    ```bash
    uvicorn app.main:app --reload
    ```
+---
 
+## Phase 3.5: Linking the Frontend & Backend (USB Physical Devices Only)
+If you are testing the application on a physical Android device plugged in via USB, the phone cannot natively see the `localhost` server running on your computer. You must create a bridge.
+
+1. Ensure your Android device is plugged in and **USB Debugging** is enabled and authorized.
+2. Open a terminal and run the following command to tunnel the ports:
+   ```bash
+   adb reverse tcp:8000 tcp:8000
+   
 ---
 
 ## Phase 4: Running the Mobile App
