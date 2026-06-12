@@ -1,3 +1,4 @@
+````md
 ---
 
 # FinSphere Application
@@ -18,8 +19,7 @@ FINSPHERE/
     ├── android/          # Native Android configuration
     ├── lib/              # Core Dart/Flutter code
     └── pubspec.yaml      # Flutter dependencies
-
-```
+````
 
 ---
 
@@ -28,160 +28,194 @@ FINSPHERE/
 Before starting, ensure you have the following installed on your machine:
 
 * **Python 3.10+**
-* **Flutter SDK** (version 3.19+ recommended)
-* **Android Studio** (with Android API SDK 36 installed via SDK Manager)
-* **Node.js & npm** (required for the Firebase CLI)
+* **Flutter SDK** version 3.19+ recommended
+* **Android Studio** with Android API SDK 36 installed via SDK Manager
+* **Node.js & npm** required for the Firebase CLI
 
 ---
 
-## Phase 1: Google Cloud Setup (Maps API)
+## Phase 1: Google Cloud Setup
 
 The mobile application uses Google Maps, which requires a restricted API key.
 
 1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
+
 2. Create a new project named **FinSphere**.
-3. Navigate to **APIs & Services > Library** and enable the **Maps SDK for Android**.
+
+3. Navigate to **APIs & Services > Library** and enable **Maps SDK for Android**.
+
 4. Navigate to **Credentials** and click **Create Credentials > API Key**.
-5. **Restrict your key:**
-* Under Application restrictions, select **Android apps**.
-* Add the package name: `com.example.finsphere_mobile` *(Verify this in `finsphere_mobile/android/app/build.gradle.kts`)*.
 
+5. Restrict your key:
 
-6. **Generate your SHA-1 fingerprint:**
-* Open your terminal and navigate to the Android folder:
-```bash
-cd finsphere_mobile/android
-./gradlew signingReport
+   * Under **Application restrictions**, select **Android apps**.
 
-```
+   * Add the package name:
 
+     ```text
+     com.example.finsphere_mobile
+     ```
 
-* Copy the `SHA1` value from the output and paste it into the Google Cloud Console.
+   * Verify the package name in:
 
+     ```text
+     finsphere_mobile/android/app/build.gradle.kts
+     ```
+
+6. Generate your SHA-1 fingerprint:
+
+   Open your terminal and navigate to the Android folder:
+
+   ```bash
+   cd finsphere_mobile/android
+   ./gradlew signingReport
+   ```
+
+   Copy the `SHA1` value from the output and paste it into the Google Cloud Console.
 
 7. Copy your generated API key from the Google Cloud Console.
-8. **Inject your key locally:**
-Because API keys are secure, they are not tracked in Git. You must create a local properties file to hold your key.
-* Navigate to `finsphere_mobile/android/` and create a new file named **`local.properties`** (if Flutter hasn't already auto-generated it for you).
-* Add your API key to this file like so:
-```properties
-MAPS_API_KEY=PASTE_YOUR_API_KEY_HERE
 
-```
+8. Inject your key locally:
 
+   Because API keys are secure, they are not tracked in Git. Create a local properties file to hold your key.
 
+   Navigate to:
 
+   ```text
+   finsphere_mobile/android/
+   ```
 
-*(Note: If the file already exists and has an `sdk.dir=` line, simply add your key on a new line at the bottom).*
+   Create a file named:
+
+   ```text
+   local.properties
+   ```
+
+   Add your API key:
+
+   ```properties
+   MAPS_API_KEY=PASTE_YOUR_API_KEY_HERE
+   ```
+
+   If the file already exists and has an `sdk.dir=` line, add your key on a new line at the bottom.
 
 ---
 
-## Phase 2: Firebase Setup (Authentication & Database)
+## Phase 2: Firebase Setup
 
 The application relies on Firebase for user authentication and Firestore for data storage.
 
 1. Go to the [Firebase Console](https://console.firebase.google.com/).
-2. Click **Add Project** and select the "FinSphere" Google Cloud project you created in Phase 1.
-3. On the left menu, navigate to **Build > Authentication**, click **Get Started**, and enable the **Email/Password** provider.
-4. Navigate to **Build > Firestore Database**, click **Create Database**, and start it in **Test Mode**.
-5. Open your terminal and install the Firebase CLI tools:
-```bash
-npm install -g firebase-tools
-firebase login
-dart pub global activate flutterfire_cli
 
-```
+2. Click **Add Project** and select the **FinSphere** Google Cloud project you created in Phase 1.
 
+3. On the left menu, navigate to **Build > Authentication**.
 
-6. Navigate to the mobile folder and configure Firebase:
-```bash
-cd finsphere_mobile
-flutterfire configure
+4. Click **Get Started** and enable the **Email/Password** provider.
 
-```
+5. Navigate to **Build > Firestore Database**.
 
+6. Click **Create Database** and start it in **Test Mode**.
 
-*Select your FinSphere project from the list. This will automatically generate the required `lib/firebase_options.dart` file which connects your local code to your specific Firebase instance.*
+7. Open your terminal and install the Firebase CLI tools:
+
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   dart pub global activate flutterfire_cli
+   ```
+
+8. Navigate to the mobile folder and configure Firebase:
+
+   ```bash
+   cd finsphere_mobile
+   flutterfire configure
+   ```
+
+   Select your **FinSphere** project from the list.
+
+   This will automatically generate the required file:
+
+   ```text
+   lib/firebase_options.dart
+   ```
 
 ---
 
 ## Phase 3: Running the Backend
 
 1. Open a new terminal and navigate to the backend directory:
-```bash
-cd finsphere_backend
 
-```
+   ```bash
+   cd finsphere_backend
+   ```
 
+2. Create and activate a virtual environment.
 
-2. Create and activate a virtual environment:
-* **Windows:**
-```bash
-python -m venv venv
-.\venv\Scripts\activate
+   Windows:
 
-```
+   ```bash
+   python -m venv venv
+   .\venv\Scripts\activate
+   ```
 
+   Mac/Linux:
 
-* **Mac/Linux:**
-```bash
-python3 -m venv venv
-source venv/bin/activate
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
 
-```
+3. Install dependencies.
 
+   If your backend uses `pyproject.toml`:
 
+   ```bash
+   pip install -e .
+   ```
 
+   If your backend has `requirements.txt` instead:
 
-3. Install dependencies:
-* If your backend uses `pyproject.toml`:
-```bash
-pip install -e .
-
-```
-
-
-* If your backend has `requirements.txt` instead:
-```bash
-pip install -r requirements.txt
-
-```
-
-
-
+   ```bash
+   pip install -r requirements.txt
+   ```
 
 4. Start the server:
-```bash
-python app/main.py
-# Or, if using Uvicorn directly:
-uvicorn app.main:app --reload
 
-```
+   ```bash
+   python app/main.py
+   ```
 
+   Or, if using Uvicorn directly:
 
+   ```bash
+   uvicorn app.main:app --reload
+   ```
 
 ---
 
 ## Phase 4: Running the Mobile App
 
 1. Open a new terminal and navigate to the mobile directory:
-```bash
-cd finsphere_mobile
 
-```
-
+   ```bash
+   cd finsphere_mobile
+   ```
 
 2. Fetch the latest dependencies and clean the build cache:
-```bash
-flutter clean
-flutter pub get
 
-```
-
+   ```bash
+   flutter clean
+   flutter pub get
+   ```
 
 3. Ensure an Android device is connected or an emulator is running.
-4. Launch the app:
-```bash
-flutter run
 
+4. Launch the app:
+
+   ```bash
+   flutter run
+   ```
+
+```
 ```
