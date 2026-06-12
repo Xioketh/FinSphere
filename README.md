@@ -1,5 +1,3 @@
----
-
 # FinSphere Application
 
 Welcome to the FinSphere monorepo. This repository contains both the Python-based backend and the Flutter-based mobile application.
