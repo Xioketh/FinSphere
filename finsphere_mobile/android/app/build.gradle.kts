@@ -1,3 +1,6 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -7,13 +10,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Load local.properties to extract hidden API keys
-val localProperties = java.util.Properties()
+val localProperties = Properties()
 val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
-    localPropertiesFile.inputStream().use { localProperties.load(it) }
+    localPropertiesFile.inputStream().use { stream ->
+        localProperties.load(stream)
+    }
 }
-val mapsApiKey = localProperties.getProperty("MAPS_API_KEY") ?: "NO_KEY_FOUND"
 
 android {
     namespace = "com.example.finsphere_mobile"
@@ -34,7 +37,8 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        val mapsApiKey = localProperties.getProperty("MAPS_API_KEY") ?: ""
+        manifestPlaceholders += mapOf("MAPS_API_KEY" to mapsApiKey)
     }
 
     buildTypes {

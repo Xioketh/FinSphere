@@ -1,23 +1,21 @@
+import 'package:finsphere_mobile/features/auth/screens/profile_setup_screen.dart';
+import 'package:finsphere_mobile/features/dashboard/screens/dashboard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
+
 import 'firebase_options.dart';
+import 'features/auth/state/auth_provider.dart';
+import 'features/auth/screens/login_screen.dart';
+// TODO: Replace this with your real dashboard/home screen import later.
+// import 'features/dashboard/screens/dashboard_screen.dart';
 
 void main() async {
-  // Ensure native bindings are initialized before calling native code (like Firebase)
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize Firebase using the CLI-generated file
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
 
-  runApp(
-    // ProviderScope is required for Riverpod state management
-    const ProviderScope(
-      child: FinSphereApp(),
-    ),
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  runApp(const ProviderScope(child: FinSphereApp()));
 }
 
 class FinSphereApp extends StatelessWidget {
@@ -30,20 +28,57 @@ class FinSphereApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1E3A8A), // Trust-inspiring financial blue
+          seedColor: const Color(0xFF1E3A8A),
           brightness: Brightness.light,
         ),
         useMaterial3: true,
       ),
-      home: const Scaffold(
+      home: const AuthWrapper(),
+    );
+  }
+}
+
+class AuthWrapper extends ConsumerWidget {
+  const AuthWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authStateProvider);
+
+    return authState.when(
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (error, stackTrace) => Scaffold(
         body: Center(
           child: Text(
-            'FinSphere Initialized!\nFirebase is connected.',
+            'Authentication error:\n$error',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
         ),
       ),
+      data: (user) {
+        if (user == null) {
+          return const LoginScreen();
+        }
+
+        final hasCompletedSetup = ref.watch(
+          userProfileStatusProvider(user.uid),
+        );
+
+        return hasCompletedSetup.when(
+          loading: () => const CircularProgressIndicator(),
+          error: (e, st) => Text('Error: $e'),
+          data: (hasProfile) {
+            if (!hasProfile) {
+              // 3. Logged in, but NO profile -> Go to Setup
+              return const ProfileSetupScreen();
+            }
+
+            // 4. Logged in AND has a profile -> Go to Home
+            return const DashboardScreen();
+          },
+        );
+      },
     );
   }
 }
