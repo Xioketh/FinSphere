@@ -1,25 +1,29 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.models.schemas import UserProfileRequest, ChatRequest
+from app.services.ml_service import get_recommendation
+from app.services.nlp_service import get_chat_response
 
-app = FastAPI(
-    title="FinSphere AI API",
-    description="Backend microservice for FinSphere ML and NLP operations",
-    version="1.0.0"
-)
+app = FastAPI(title="FinSphere AI API")
 
-# Configure CORS for local development (Phone to PC connection)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # In production, restrict this to specific domains/IPs
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-@app.get("/")
-async def root():
-    return {"status": "online", "message": "FinSphere AI Engine is running"}
+@app.post("/api/v1/recommend")
+async def recommend_products(request: UserProfileRequest):
+    result = get_recommendation(
+        request.income_lkr, 
+        request.savings_goal, 
+        request.risk_preference
+    )
+    return result
 
-# Future route inclusions will go here:
-# app.include_router(recommendations.router, prefix="/api/v1/recommend")
-# app.include_router(chatbot.router, prefix="/api/v1/chat")
+@app.post("/api/v1/chat")
+async def chat_assistant(request: ChatRequest):
+    response_text = get_chat_response(request.message)
+    return {"response": response_text}

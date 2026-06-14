@@ -1,0 +1,37 @@
+Phase 1: Infrastructure Scaffolding & Architecture
+Before touching the UI, lock down the environments and APIs.
+Flutter Initialization: Initialize the basic Flutter project, configure your pubspec.yaml with the required dependencies (e.g., firebase_core, Maps_flutter, http), and establish your routing architecture.
+Firebase Setup: Create the project in the Firebase Console. Register both the iOS and Android applications. Enable Authentication (Email/Password) and initialize a Firestore database.
+Python Microservice Skeleton: Set up your backend repo. Wrap your Python environment in a FastAPI application and containerize it using Docker. This provides a clean, self-contained REST API for the Flutter client to communicate with your machine learning models.
+Google Cloud Console: Generate your Google Maps API keys and restrict them specifically to your Flutter app's package name to prevent unauthorized usage.
+
+Phase 2: Authentication & User State Management
+Build out the entry gates and establish how user data flows through the app.
+Auth UI: Develop the Login and Sign-Up screens.
+Firebase Integration: Connect the UI to Firebase Auth. Handle token management and session persistence.
+Financial Profiling: Build the onboarding form to capture the user’s Income Level, Savings Goal, and Risk Preference.
+State Management: Set up your state management solution to hold this user profile in memory. You will need to inject this data frequently into the map and AI recommendation modules.
+
+Phase 3: The Machine Learning Engine (Backend)
+Shift to the Python environment to fulfill the core AI requirements of the proposal.
+Data Synthesis: Since you likely won't have real banking data to train on, generate a synthetic, clean dataset mapping various incomes, goals, and risk levels to specific financial products.
+Decision Tree Training: Use scikit-learn to build, train, and export a Decision Tree classifier model.
+API Endpoints: Create a POST endpoint in FastAPI that accepts the user profile JSON payload, runs it through the loaded model, and returns the categorized recommendations.
+NLP Setup: Draft the predefined financial Q&A intents. Implement a basic NLP router (like spaCy or even simple keyword extraction logic) to map incoming user text to the correct predefined response. Expose this via a separate API endpoint.
+
+Phase 4: Core Mobile Features (Frontend)
+With the backend ready to receive calls, build out the heavy UI components.
+Location-Based Services: Implement the Google Map widget. Integrate device location permissions. Add the floating filter chips and wire up the logic to drop custom pins for nearby banks and ATMs.
+Financial Comparison Module: Design the tabbed interface. Structure a Firestore collection to hold the static comparison data (interest rates, fixed deposit terms) and stream this data into your Flutter lists/tables.
+Financial Education Hub: Build the UI to display the simplified educational articles. To save time, generate these articles in bulk, store them as JSON documents in Firestore, and render them dynamically in the app.
+
+Phase 5: System Integration & The Chatbot
+Connect the Flutter client to your Python microservice.
+AI Recommendations UI: Build the results screen. Wire up the HTTP calls to send the user's state data to your FastAPI endpoint and parse the returned JSON into UI recommendation cards.
+Chatbot Interface: Build the chat thread UI. Connect the input field to your NLP endpoint, ensuring the asynchronous responses render smoothly into the chat bubbles.
+
+Phase 6: Polish, Testing, & Handoff
+Finalize the application for presentation.
+Error Handling: Implement robust fallbacks. What happens if the Python server is asleep? What if the user denies location permissions?
+Code Review & Cleanup: Ensure the codebase is clean, well-commented, and follows standard conventions, preparing it for any potential academic review or handover.
+Deployment: Deploy the FastAPI Docker container (e.g., to a free tier on Render or Railway). Ensure the Flutter app is building correctly for the required target device (Android/APK).

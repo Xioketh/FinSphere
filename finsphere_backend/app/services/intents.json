@@ -1,0 +1,19 @@
+{
+  "intents": [
+    {
+      "tag": "fd_early_withdrawal",
+      "patterns": ["break fixed deposit early", "withdraw fd before maturity", "cancel fd", "penalty for breaking fd"],
+      "responses": ["If you withdraw your Fixed Deposit before maturity, banks typically apply a penalty fee (1% to 2% of the interest). You will also only receive interest for the actual period the money was held."]
+    },
+    {
+      "tag": "budgeting_basics",
+      "patterns": ["how to budget", "budgeting advice", "save more money", "manage my money"],
+      "responses": ["A great starting point for budgeting is the 50/30/20 rule: allocate 50% of your income to needs, 30% to wants, and 20% to savings and investments."]
+    },
+    {
+      "tag": "greeting",
+      "patterns": ["hello", "hi", "hey there", "good morning"],
+      "responses": ["Hello! I am your FinSphere Assistant. How can I help you with your finances today?"]
+    }
+  ]
+}
