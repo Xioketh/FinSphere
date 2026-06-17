@@ -79,3 +79,4 @@ finsphere_mobile/web/canvaskit/
 
 # Firebase generated files
 finsphere_mobile/lib/firebase_options.dart
+finsphere_backend/serviceAccountKey.json

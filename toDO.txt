@@ -1,0 +1,12 @@
+update readme file:
+tell to include SHA1 & SHA256 to firebase also
+local.propertise how to update?
+after flutterfire configure, verify google-service.json also added to the relevent path
+train model. 
+seeds case:
+    Go to your Firebase Console -> Project Settings (gear icon) -> Service accounts.
+    Click Generate new private key, then download the .json file.
+    Save it in the root BE folder and name it serviceAccountKey.json.
+
+    call python seeds/seed_comparisons.py
+    call python seeds/seed_articles.py

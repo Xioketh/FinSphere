@@ -87,7 +87,7 @@ class ProfileSetupScreen extends ConsumerWidget {
                           Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const DashboardScreen(),
+                              builder: (context) => DashboardScreen(),
                             ),
                           );
                         }

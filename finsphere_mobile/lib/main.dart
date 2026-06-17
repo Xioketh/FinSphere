@@ -1,5 +1,4 @@
 import 'package:finsphere_mobile/features/auth/screens/profile_setup_screen.dart';
-import 'package:finsphere_mobile/features/dashboard/screens/dashboard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -7,8 +6,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'features/auth/state/auth_provider.dart';
 import 'features/auth/screens/login_screen.dart';
-// TODO: Replace this with your real dashboard/home screen import later.
-// import 'features/dashboard/screens/dashboard_screen.dart';
+
+// Un-commented the Dashboard import!
+import 'features/dashboard/screens/dashboard_screen.dart';
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,7 +76,7 @@ class AuthWrapper extends ConsumerWidget {
             }
 
             // 4. Logged in AND has a profile -> Go to Home
-            return const DashboardScreen();
+            return DashboardScreen();
           },
         );
       },
