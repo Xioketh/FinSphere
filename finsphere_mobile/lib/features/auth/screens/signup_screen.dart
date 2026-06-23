@@ -165,7 +165,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   
                   // Welcome Text
                   const Text(
-                    'Welcome Back',
+                    'Sign Up',
                     style: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 32,
@@ -174,7 +174,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   ),
                   const SizedBox(height: 12),
                   const Text(
-                    'Sign in to access your AI\nfinancial assistant.',
+                    'Create an account to access your AI\nfinancial assistant.',
                     style: TextStyle(
                       color: AppColors.textLight,
                       fontSize: 14,

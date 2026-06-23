@@ -7,6 +7,7 @@ import 'package:finsphere_mobile/features/chatbot/screens/chat_screen.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../auth/state/auth_provider.dart';
 import '../../../core/network/api_service.dart'; 
+import '../../../core/theme/app_colors.dart';
 
 // Placeholders / Other Tabs
 import '../../locator/screens/map_screen.dart';
@@ -66,13 +67,16 @@ class DashboardScreen extends ConsumerWidget {
     ];
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       // The body changes instantly based on the current index
       body: screens[currentIndex],
       
       // Floating Action Button for the Chatbot (Visible on all tabs!)
       floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.blue.shade900,
-        child: const Icon(Icons.chat_bubble, color: Colors.white),
+        backgroundColor: AppColors.primaryCyan,
+        shape: const CircleBorder(),
+        elevation: 6,
+        child: const Icon(Icons.chat, color: AppColors.textDark),
         onPressed: () {
           Navigator.push(
             context,
@@ -82,17 +86,35 @@ class DashboardScreen extends ConsumerWidget {
       ),
 
       // The Material 3 Navigation Bar
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: currentIndex,
-        onDestinationSelected: (index) {
-          ref.read(bottomNavIndexProvider.notifier).state = index;
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.map), label: 'Locator'),
-          NavigationDestination(icon: Icon(Icons.compare_arrows), label: 'Compare'),
-          NavigationDestination(icon: Icon(Icons.school), label: 'Learn'),
-        ],
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          backgroundColor: Colors.white,
+          indicatorColor: AppColors.primaryCyan.withOpacity(0.15),
+          labelTextStyle: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const TextStyle(color: AppColors.primaryCyan, fontSize: 12, fontWeight: FontWeight.bold);
+            }
+            return const TextStyle(color: AppColors.textLight, fontSize: 12, fontWeight: FontWeight.normal);
+          }),
+          iconTheme: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const IconThemeData(color: AppColors.primaryCyan);
+            }
+            return const IconThemeData(color: AppColors.textLight);
+          }),
+        ),
+        child: NavigationBar(
+          selectedIndex: currentIndex,
+          onDestinationSelected: (index) {
+            ref.read(bottomNavIndexProvider.notifier).state = index;
+          },
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+            NavigationDestination(icon: Icon(Icons.location_on_outlined), selectedIcon: Icon(Icons.location_on), label: 'Locator'),
+            NavigationDestination(icon: Icon(Icons.compare_arrows_outlined), selectedIcon: Icon(Icons.compare_arrows), label: 'Compare'),
+            NavigationDestination(icon: Icon(Icons.school_outlined), selectedIcon: Icon(Icons.school), label: 'Learn'),
+          ],
+        ),
       ),
     );
   }
@@ -108,106 +130,202 @@ class HomeSummaryTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final aiDataAsync = ref.watch(aiRecommendationsProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('FinSphere Hub'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () => ref.read(authServiceProvider).signOut(),
-          ),
-        ],
-      ),
-      body: aiDataAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(
-          child: Text('AI Engine Offline:\n$err', textAlign: TextAlign.center),
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        gradient: RadialGradient(
+          center: Alignment.topRight,
+          radius: 0.9,
+          colors: [
+            Color(0xFFE0FCFF), // Light cyan glow
+            Colors.white,
+          ],
+          stops: [0.0, 0.5],
         ),
-        data: (aiResult) {
-          final profileType = aiResult['profile_type'] ?? 'Standard Profile';
-          final recs = aiResult['recommendations'] as Map<String, dynamic>? ?? {};
+      ),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+           backgroundColor: Colors.transparent,
+           elevation: 0,
+           leadingWidth: 64,
+          //  leading: Padding(
+          //    padding: const EdgeInsets.only(left: 16.0, top: 8, bottom: 8),
+          //    child: CircleAvatar(
+          //      backgroundColor: AppColors.logoBackground,
+          //      child: IconButton(
+          //        padding: EdgeInsets.zero,
+          //        icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+          //        onPressed: () {
+          //          if (Navigator.canPop(context)) Navigator.pop(context);
+          //        },
+          //      ),
+          //    ),
+          //  ),
+           title: Row(
+             children: [
+               const CircleAvatar(
+                 backgroundColor: AppColors.logoBackground,
+                 radius: 18,
+                 child: Text('F', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+               ),
+               const SizedBox(width: 12),
+               Column(
+                 crossAxisAlignment: CrossAxisAlignment.start,
+                 children: [
+                   const Text('FinSphere Hub', style: TextStyle(color: AppColors.textDark, fontSize: 18, fontWeight: FontWeight.bold)),
+                   const Text('AI-powered portfolio guidance', style: TextStyle(color: AppColors.textLight, fontSize: 12)),
+                 ],
+               ),
+             ],
+           ),
+           actions: [
+             Padding(
+               padding: const EdgeInsets.only(right: 16.0, top: 8, bottom: 8),
+               child: CircleAvatar(
+                 backgroundColor: AppColors.primaryCyan.withOpacity(0.15),
+                 child: IconButton(
+                   padding: EdgeInsets.zero,
+                   icon: const Icon(Icons.logout, color: AppColors.textDark, size: 20),
+                   onPressed: () => ref.read(authServiceProvider).signOut(),
+                 ),
+               ),
+             ),
+           ],
+        ),
+        body: aiDataAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primaryCyan)),
+          error: (err, stack) => Center(
+            child: Text('AI Engine Offline:\n$err', textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textDark)),
+          ),
+          data: (aiResult) {
+            final profileType = aiResult['profile_type'] ?? 'Standard Profile';
+            final recs = aiResult['recommendations'] as Map<String, dynamic>? ?? {};
 
-          return ListView(
-            padding: const EdgeInsets.all(16.0),
-            children: [
-              // AI Profile Header
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.blue.shade900, Colors.blue.shade700],
+            return ListView(
+              padding: const EdgeInsets.all(20.0),
+              children: [
+                // AI Profile Header
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: AppColors.logoBackground,
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  borderRadius: BorderRadius.circular(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'AI CLASSIFICATION',
+                        style: TextStyle(
+                          color: AppColors.primaryCyan,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        profileType.toString(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Based on your profile, we recommend the\nfollowing portfolio structure:',
+                        style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.4),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: 32),
+                
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Text(
-                      'AI CLASSIFICATION',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
                     Text(
-                      profileType.toString(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      'Suggested Products',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textDark),
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Based on your profile, we recommend the following portfolio structure:',
-                      style: TextStyle(color: Colors.white70),
+                    Text(
+                      '4 tailored options',
+                      style: TextStyle(fontSize: 12, color: AppColors.textLight),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'Suggested Products',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
+                const SizedBox(height: 16),
 
-              // Render the recommended products
-              _buildRecCard(Icons.savings, 'Savings Strategy', recs['savings']?.toString() ?? 'N/A'),
-              _buildRecCard(Icons.lock_clock, 'Fixed Deposits', recs['fixed_deposits']?.toString() ?? 'N/A'),
-              _buildRecCard(Icons.trending_up, 'Investments', recs['investments']?.toString() ?? 'N/A'),
-              _buildRecCard(Icons.monetization_on, 'Credit & Loans', recs['loans']?.toString() ?? 'N/A'),
-              
-              // Add some bottom padding so the FAB doesn't cover the last card
-              const SizedBox(height: 80), 
-            ],
-          );
-        },
+                // Render the recommended products
+                _buildRecCard(Icons.savings_outlined, 'SAVINGS STRATEGY', recs['savings']?.toString() ?? 'N/A'),
+                _buildRecCard(Icons.access_time, 'FIXED DEPOSITS', recs['fixed_deposits']?.toString() ?? 'N/A'),
+                _buildRecCard(Icons.insights, 'INVESTMENTS', recs['investments']?.toString() ?? 'N/A'),
+                _buildRecCard(Icons.monetization_on_outlined, 'CREDIT & LOANS', recs['loans']?.toString() ?? 'N/A'),
+                
+                // Add some bottom padding so the FAB doesn't cover the last card
+                const SizedBox(height: 100), 
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 
   Widget _buildRecCard(IconData icon, String title, String value) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: Colors.blue.shade50,
-          child: Icon(icon, color: Colors.blue.shade900),
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(fontSize: 14, color: Colors.grey),
-        ),
-        subtitle: Text(
-          value,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 24,
+              backgroundColor: AppColors.primaryCyan.withOpacity(0.15),
+              child: Icon(icon, color: AppColors.textDark, size: 24),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 11, 
+                      color: AppColors.textLight,
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    value,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // const Icon(Icons.chevron_right, color: AppColors.iconColor),
+          ],
         ),
       ),
     );
