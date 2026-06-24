@@ -59,7 +59,7 @@ The mobile application uses Google Maps, which requires a restricted API key.
      finsphere_mobile/android/app/build.gradle.kts
      ```
 
-6. Generate your SHA-1 fingerprint:
+6. Generate your SHA fingerprints:
 
    Open your terminal and navigate to the Android folder:
 
@@ -68,7 +68,7 @@ The mobile application uses Google Maps, which requires a restricted API key.
    ./gradlew signingReport
    ```
 
-   Copy the `SHA1` value from the output and paste it into the Google Cloud Console.
+   Copy the `SHA1` and `SHA-256` values from the output. Paste the `SHA1` into the Google Cloud Console.
 
 7. Copy your generated API key from the Google Cloud Console.
 
@@ -88,13 +88,18 @@ The mobile application uses Google Maps, which requires a restricted API key.
    local.properties
    ```
 
-   Add your API key:
+   Update your `local.properties` file to include your API key at the bottom. The file should look something like this:
 
    ```properties
+   sdk.dir=E:\\ASDK
+   flutter.sdk=D:\\src\\flutter\\flutter
+   flutter.buildMode=debug
+   flutter.versionName=1.0.0
+   flutter.versionCode=1
    MAPS_API_KEY=PASTE_YOUR_API_KEY_HERE
    ```
 
-   If the file already exists and has an `sdk.dir=` line, add your key on a new line at the bottom.
+   **Note:** Paths like `sdk.dir` and `flutter.sdk` will vary based on your system setup. Never commit this file to version control.
 
 ---
 
@@ -137,6 +142,17 @@ The application relies on Firebase for user authentication and Firestore for dat
    lib/firebase_options.dart
    ```
 
+9. In the Firebase Console, go to **Project Settings** (gear icon) > **General**.
+
+10. Scroll down to **Your apps**, select your Android app, and under **SHA certificate fingerprints**, click **Add fingerprint**. Paste both the `SHA1` and `SHA-256` values you generated in Phase 1.
+
+11. Verify that the `google-services.json` file was correctly added to the relevant path:
+
+    ```text
+    finsphere_mobile/android/app/google-services.json
+    ```
+    *(If it's missing, you can manually download it from your Android app settings in the Firebase Console and place it there).*
+
 ---
 
 ## Phase 3: Running the Backend
@@ -174,6 +190,21 @@ The application relies on Firebase for user authentication and Firestore for dat
    ```bash
    uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
    ```
+
+### Database Seeding
+
+To populate the Firestore database with initial data (like comparisons and articles):
+
+1. In your Firebase Console, navigate to **Project Settings** (gear icon) > **Service accounts**.
+2. Click **Generate new private key**, then download the `.json` file.
+3. Save it in the root of the backend folder (`finsphere_backend/`) and rename it to `serviceAccountKey.json`.
+4. With your virtual environment active, run the seed scripts:
+
+   ```bash
+   python seeds/seed_comparisons.py
+   python seeds/seed_articles.py
+   ```
+
 ---
 
 ## Phase 3.5: Linking the Frontend & Backend (USB Physical Devices Only)
