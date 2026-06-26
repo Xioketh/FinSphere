@@ -1,5 +1,4 @@
 import 'package:finsphere_mobile/features/auth/state/auth_provider.dart';
-import 'package:finsphere_mobile/features/dashboard/screens/dashboard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -174,6 +173,35 @@ class ProfileSetupScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 32),
 
+              // Savings Goal
+              const Text(
+                'Savings Goal',
+                style: TextStyle(
+                  color: AppColors.textDark,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: _goalOptions
+                    .map(
+                      (goal) => _buildGoalButton(
+                        context,
+                        ref,
+                        profile,
+                        goal['label'] as String,
+                        goal['value'] as String,
+                        goal['icon'] as IconData,
+                        isLoading,
+                      ),
+                    )
+                    .toList(),
+              ),
+              const SizedBox(height: 32),
+
               // Risk Preference
               const Text(
                 'Risk Preference',
@@ -219,12 +247,8 @@ class ProfileSetupScreen extends ConsumerWidget {
                         .saveUserProfile(user, profile);
 
                     if (context.mounted) {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const DashboardScreen(),
-                        ),
-                      );
+                      ref.invalidate(userProfileStatusProvider(user.uid));
+                      Navigator.popUntil(context, (route) => route.isFirst);
                     }
                   } catch (e) {
                     if (context.mounted) {
@@ -239,6 +263,75 @@ class ProfileSetupScreen extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  static final List<Map<String, Object>> _goalOptions = [
+    {'label': 'Emergency Fund',  'value': 'emergency_fund',  'icon': Icons.shield_outlined},
+    {'label': 'Buy a Car',       'value': 'buy_a_car',       'icon': Icons.directions_car_outlined},
+    {'label': 'Education',       'value': 'education',       'icon': Icons.school_outlined},
+    {'label': 'Wealth Building', 'value': 'wealth_building', 'icon': Icons.trending_up},
+    {'label': 'Retirement',      'value': 'retirement',      'icon': Icons.beach_access_outlined},
+  ];
+
+  Widget _buildGoalButton(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, dynamic> profile,
+    String label,
+    String value,
+    IconData icon,
+    bool isLoading,
+  ) {
+    final isSelected = profile['goal'] == value;
+    return GestureDetector(
+      onTap: isLoading
+          ? null
+          : () {
+              ref.read(profileDataProvider.notifier).state = {
+                ...profile,
+                'goal': value,
+              };
+            },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.primaryCyan : Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: isSelected ? AppColors.primaryCyan : AppColors.inputBackground,
+            width: 2,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: AppColors.primaryCyan.withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : [],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: isSelected ? AppColors.textDark : AppColors.textLight,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                color: AppColors.textDark,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                fontSize: 13,
+              ),
+            ),
+          ],
         ),
       ),
     );

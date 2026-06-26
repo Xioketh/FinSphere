@@ -220,26 +220,30 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
                   // Sign In Link
                   Center(
-                    child: GestureDetector(
+                    child: InkWell(
                       onTap: () {
                         Navigator.pop(context);
                       },
-                      child: RichText(
-                        text: const TextSpan(
-                          text: "Already have an account? ",
-                          style: TextStyle(
-                            color: AppColors.textLight,
-                            fontSize: 14,
-                          ),
-                          children: [
-                            TextSpan(
-                              text: 'Sign In',
-                              style: TextStyle(
-                                color: AppColors.primaryCyan,
-                                fontWeight: FontWeight.bold,
-                              ),
+                      borderRadius: BorderRadius.circular(4),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                        child: RichText(
+                          text: const TextSpan(
+                            text: "Already have an account? ",
+                            style: TextStyle(
+                              color: AppColors.textLight,
+                              fontSize: 14,
                             ),
-                          ],
+                            children: [
+                              TextSpan(
+                                text: 'Sign In',
+                                style: TextStyle(
+                                  color: AppColors.primaryCyan,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
