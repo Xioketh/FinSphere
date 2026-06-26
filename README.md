@@ -39,13 +39,15 @@ The mobile application uses Google Maps, which requires a restricted API key.
 
 2. Create a new project named **FinSphere**.
 
-3. Navigate to **APIs & Services > Library** and enable **Maps SDK for Android**.
+3. Navigate to **APIs & Services > Library** and enable the following APIs:
+   * **Maps SDK for Android**
+   * **Places API (New)**
 
-4. Navigate to **Credentials** and click **Create Credentials > API Key**.
+4. Navigate to **Credentials** and click **Create Credentials > API Key**. Name the key **Maps platform API Key**.
 
 5. Restrict your key:
 
-   * Under **Application restrictions**, select **Android apps**.
+   * Under **Application restrictions**, select **Android apps**. (Note: if the app map screen is not loading, you can try setting this to **None**).
 
    * Add the package name:
 
@@ -58,6 +60,8 @@ The mobile application uses Google Maps, which requires a restricted API key.
      ```text
      finsphere_mobile/android/app/build.gradle.kts
      ```
+
+   * Under **API restrictions**, choose **Restrict key** and select **Identity Toolkit API**, **Maps SDK for Android**, **Places API**, and **Places API (New)** from the dropdown. Save your changes.
 
 6. Generate your SHA fingerprints:
 

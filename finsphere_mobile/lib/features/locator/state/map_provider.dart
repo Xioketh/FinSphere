@@ -1,9 +1,27 @@
+import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:http/http.dart' as http;
 
-// 1. Define a clean data structure for our Map State
+class PlaceResult {
+  final String id;
+  final String name;
+  final double lat;
+  final double lng;
+  final String type; // 'atm' or 'bank'
+
+  PlaceResult({
+    required this.id,
+    required this.name,
+    required this.lat,
+    required this.lng,
+    required this.type,
+  });
+}
+
 class LocatorState {
   final Position? currentPosition;
   final String selectedFilter; // 'all', 'atm', 'bank'
@@ -36,15 +54,15 @@ class LocatorState {
   }
 }
 
-// 2. The StateNotifier handling business logic
 class LocatorNotifier extends StateNotifier<LocatorState> {
+  List<PlaceResult> _allFetchedPlaces = [];
+
   LocatorNotifier() : super(LocatorState()) {
     initializeLocator();
   }
 
   Future<void> initializeLocator() async {
     try {
-      // Handle Location Permissions
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         throw 'Location services are disabled on your device.';
@@ -62,86 +80,97 @@ class LocatorNotifier extends StateNotifier<LocatorState> {
         throw 'Location permissions are permanently denied.';
       }
 
-      // Get current location coordinates
       Position position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
 
-      state = state.copyWith(currentPosition: position, isLoading: false);
-      generateMockPins(); // Seed map markers around user location
+      state = state.copyWith(currentPosition: position);
+      await fetchNearbyPlaces();
     } catch (e) {
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
 
-  // Changes the active filter and updates visible markers
-  void updateFilter(String filter) {
-    state = state.copyWith(selectedFilter: filter);
-    generateMockPins();
-  }
-
-  // Generates smart mock data relative to the user's physical test location
-  void generateMockPins() {
+  Future<void> fetchNearbyPlaces() async {
     if (state.currentPosition == null) return;
 
-    final lat = state.currentPosition!.latitude;
-    final lng = state.currentPosition!.longitude;
+    try {
+      final apiKey = await const MethodChannel('app/config')
+          .invokeMethod<String>('getMapsApiKey') ?? '';
 
-    // Hardcoded raw list of institutions
-    final allLocations = [
-      {
-        'id': 'atm_1',
-        'title': 'FinSphere Smart ATM 01',
-        'type': 'atm',
-        'lat': lat + 0.002,
-        'lng': lng + 0.002
-      },
-      {
-        'id': 'atm_2',
-        'title': 'FinSphere Express ATM 02',
-        'type': 'atm',
-        'lat': lat - 0.003,
-        'lng': lng + 0.004
-      },
-      {
-        'id': 'bank_1',
-        'title': 'Apex Central Bank - Branch',
-        'type': 'bank',
-        'lat': lat + 0.004,
-        'lng': lng - 0.002
-      },
-      {
-        'id': 'bank_2',
-        'title': 'Vertex Trust Bank',
-        'type': 'bank',
-        'lat': lat - 0.001,
-        'lng': lng - 0.003
-      },
-    ];
+      final lat = state.currentPosition!.latitude;
+      final lng = state.currentPosition!.longitude;
 
-    // Filter based on active Riverpod selection state
-    final filteredLocations = allLocations.where((loc) {
+      final response = await http.post(
+        Uri.parse('https://places.googleapis.com/v1/places:searchNearby'),
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Goog-Api-Key': apiKey,
+          'X-Goog-FieldMask': 'places.id,places.displayName,places.location,places.types',
+        },
+        body: jsonEncode({
+          'includedTypes': ['atm', 'bank'],
+          'maxResultCount': 20,
+          'locationRestriction': {
+            'circle': {
+              'center': {'latitude': lat, 'longitude': lng},
+              'radius': 5000.0,
+            },
+          },
+        }),
+      );
+
+      if (response.statusCode != 200) {
+        throw 'Places API error ${response.statusCode}: ${response.body}';
+      }
+
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final places = (data['places'] as List<dynamic>?) ?? [];
+
+      _allFetchedPlaces = places.map((p) {
+        final types = List<String>.from(p['types'] ?? []);
+        final type = types.contains('atm') ? 'atm' : 'bank';
+        return PlaceResult(
+          id: p['id'] as String,
+          name: (p['displayName']?['text'] as String?) ?? 'Unknown',
+          lat: (p['location']['latitude'] as num).toDouble(),
+          lng: (p['location']['longitude'] as num).toDouble(),
+          type: type,
+        );
+      }).toList();
+
+      _applyFilterAndBuildMarkers();
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+    }
+  }
+
+  void updateFilter(String filter) {
+    state = state.copyWith(selectedFilter: filter);
+    _applyFilterAndBuildMarkers();
+  }
+
+  void _applyFilterAndBuildMarkers() {
+    final filtered = _allFetchedPlaces.where((p) {
       if (state.selectedFilter == 'all') return true;
-      return loc['type'] == state.selectedFilter;
+      return p.type == state.selectedFilter;
     }).toList();
 
-    // Convert raw configurations into formal Google Map Markers
-    final Set<Marker> computedMarkers = filteredLocations.map((loc) {
+    final Set<Marker> computedMarkers = filtered.map((p) {
       return Marker(
-        markerId: MarkerId(loc['id'] as String),
-        position: LatLng(loc['lat'] as double, loc['lng'] as double),
-        infoWindow: InfoWindow(title: loc['title'] as String, snippet: (loc['type'] as String).toUpperCase()),
+        markerId: MarkerId(p.id),
+        position: LatLng(p.lat, p.lng),
+        infoWindow: InfoWindow(title: p.name, snippet: p.type.toUpperCase()),
         icon: BitmapDescriptor.defaultMarkerWithHue(
-          loc['type'] == 'atm' ? BitmapDescriptor.hueCyan : BitmapDescriptor.hueBlue,
+          p.type == 'atm' ? BitmapDescriptor.hueCyan : BitmapDescriptor.hueBlue,
         ),
       );
     }).toSet();
 
-    state = state.copyWith(markers: computedMarkers);
+    state = state.copyWith(markers: computedMarkers, isLoading: false);
   }
 }
 
-// 3. Global provider exposure
 final locatorProvider = StateNotifierProvider<LocatorNotifier, LocatorState>((ref) {
   return LocatorNotifier();
 });
